@@ -1,10 +1,3 @@
 <?php
-
-use App\Table\Marque;
-
-require '../core/HTML/BootstrapForm.php';
-
-if(!empty($_POST)){
-    $result = Marque::delete($_POST['id']);
-    header('Location: admin.php?p=brands.index'); exit;
-}
+admin_delete(fn($id) => App\Table\Marque::delete($id), 'brands.index',
+    'La marque a été supprimée.', 'Des produits sont associés à cette marque : elle ne peut pas être supprimée.');

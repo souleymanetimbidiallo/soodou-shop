@@ -1,192 +1,155 @@
-<!--BEGIN categorie-navigation-->
-<section class="categorie navbar navbar-expand-md navbar-light bg-light m-0">
-    <div class="navbar-brand col-sm-2 col-md-2 p-0">
-        <a href="">Nos catégories:</a>
-    </div>
-    <ul class="navbar-nav justify-content-center">
-        <?php foreach(App\Table\Categorie::getAll() as $category) : ?>
-        <li class="nav-item"><a href="<?= $category->url; ?>" class="nav-link"><?= $category->titre; ?></a></li>
-        <?php endforeach; ?>
-    </ul>
-</section>
-<!--END categorie-navigation-->
+<?php
+use App\Table\Categorie;
+use App\Table\Marque;
+use App\Table\Produit;
 
-<!--Begin slider-->
-<section class="container-fluid mb-4 py-2 border-top border-primary w-100">
-    <h1 class="text-center h3">Achetez le meilleur du High-Tech. Vivre une nouvelle experience.</h1>
-    <p class="text-center">Trouvez le produit qui vous correspond parmi nos meilleurs produits</p>
-    <div id="myCarousel" class="carousel slide mx-auto" data-ride="carousel">
-        <ol class="carousel-indicators">
-            <li data-target="#myCarousel" data-slide-to="0" class="active"></li>
-            <li data-target="#myCarousel" data-slide-to="1"></li>
-            <li data-target="#myCarousel" data-slide-to="2"></li>
-        </ol>
-        <div class="carousel-inner text-center">
-            <div class="carousel-item active">
-                <img class="first-slide w-75" src="images/slider-1.jpg" alt="Homme utilisant un smartphone devant un ordinateur portable">
-                <div class="container">
-                    <div class="carousel-caption text-right text-white">
-                        <h4>Achetez vos produits high-tech avec facilité</h4>
+$categories = Categorie::withCounts();
+$promos = Produit::promos(4);
+$bestSellers = Produit::bestSellers(4);
+$latest = Produit::latest(4);
+$brands = Marque::withCounts();
+$topPromo = $promos[0] ?? null;
+
+$slides = [
+    ['img' => 'images/slider-1.jpg', 'eyebrow' => 'Nouvelle collection', 'title' => 'Le meilleur du high-tech, sans compromis.', 'text' => 'Smartphones, ordinateurs et accessoires sélectionnés parmi les plus grandes marques.', 'cta' => 'Découvrir le catalogue', 'href' => url('catalogue')],
+    ['img' => 'images/slider-2.jpg', 'eyebrow' => 'Smartphones', 'title' => 'Commandez où que vous soyez.', 'text' => 'Les derniers iPhone et Galaxy, livrés rapidement chez vous.', 'cta' => 'Voir les smartphones', 'href' => url('catalogue', ['cat' => 2])],
+    ['img' => 'images/slider-3.jpg', 'eyebrow' => 'Bons plans', 'title' => $topPromo ? 'Jusqu\'à -'.$topPromo->discount.' % sur une sélection.' : 'Des promotions toute l\'année.', 'text' => 'Profitez de nos promotions sur les ordinateurs, écrans et montres connectées.', 'cta' => 'Voir les promotions', 'href' => url('catalogue', ['promo' => 1])],
+];
+?>
+<section class="hero">
+    <div class="container">
+        <div id="heroCarousel" class="carousel slide carousel-fade hero-carousel" data-bs-ride="carousel" data-bs-interval="6000">
+            <div class="carousel-indicators">
+                <?php foreach($slides as $i => $slide): ?>
+                    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="<?= $i ?>" class="<?= $i === 0 ? 'active' : '' ?>" <?= $i === 0 ? 'aria-current="true"' : '' ?> aria-label="Diapositive <?= $i + 1 ?>"></button>
+                <?php endforeach; ?>
+            </div>
+            <div class="carousel-inner">
+                <?php foreach($slides as $i => $slide): ?>
+                    <div class="carousel-item <?= $i === 0 ? 'active' : '' ?>">
+                        <div class="hero-slide">
+                            <img src="<?= e($slide['img']) ?>" alt="" <?= $i > 0 ? 'loading="lazy"' : 'fetchpriority="high"' ?>>
+                            <div class="hero-content">
+                                <span class="eyebrow"><?= e($slide['eyebrow']) ?></span>
+                                <?php if($i === 0): ?>
+                                    <h1><?= e($slide['title']) ?></h1>
+                                <?php else: ?>
+                                    <h2 class="h1"><?= e($slide['title']) ?></h2>
+                                <?php endif; ?>
+                                <p><?= e($slide['text']) ?></p>
+                                <div><a href="<?= e($slide['href']) ?>" class="btn btn-light btn-lg"><?= e($slide['cta']) ?> <i class="bi bi-arrow-right ms-1"></i></a></div>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                <?php endforeach; ?>
             </div>
-            <div class="carousel-item">
-                <img class="second-slide w-75" src="images/slider-2.jpg" alt="Smartphone tenu en main">
-                <div class="container">
-                    <div class="carousel-caption text-right text-white">
-                        <h1>Commandez nos produits quel que soit le lieu</h1>
+        </div>
+
+        <div class="perks">
+            <div class="perk"><i class="bi bi-truck"></i><div><strong>Livraison offerte</strong><span>Sur toutes les commandes</span></div></div>
+            <div class="perk"><i class="bi bi-arrow-counterclockwise"></i><div><strong>30 jours pour changer d'avis</strong><span>Retours simples</span></div></div>
+            <div class="perk"><i class="bi bi-shield-check"></i><div><strong>Paiement sécurisé</strong><span>Carte bancaire via Stripe</span></div></div>
+            <div class="perk"><i class="bi bi-award"></i><div><strong>Garantie 2 ans</strong><span>Sur tous les produits</span></div></div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Rayons</span>
+                <h2>Parcourir par catégorie</h2>
+            </div>
+            <a href="<?= url('catalogue') ?>" class="link-arrow">Tout le catalogue <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="category-grid">
+            <?php foreach($categories as $cat): ?>
+                <a href="<?= e($cat->url) ?>" class="category-card">
+                    <i class="bi <?= e($cat->icon) ?>"></i>
+                    <div>
+                        <strong class="d-block"><?= e($cat->titre) ?></strong>
+                        <small><?= (int) $cat->nb_produits ?> produit<?= $cat->nb_produits > 1 ? 's' : '' ?></small>
                     </div>
-                </div>
-            </div>
-            <div class="carousel-item">
-                <img class="third-slide w-75" src="images/slider-3.jpg" alt="Achats en ligne et colis cadeaux">
-                <div class="container">
-                    <div class="carousel-caption text-center text-white">
-                        <h1>Faites-vous livrer quel que soit le pays</h1>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <a class="carousel-control-prev" href="#myCarousel" role="button" data-slide="prev">
-            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-            <span class="sr-only">Previous</span>
-        </a>
-        <a class="carousel-control-next" href="#myCarousel" role="button" data-slide="next">
-            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-            <span class="sr-only">Next</span>
-        </a>
-    </div>
-</section>
-<!--End Slider-->
-<section class="container">
-    <div class="row">
-        <h3 class="mx-auto">Comment faire des achats et payements en ligne</h3>
-        <div class="mx-auto">
-            <video width="560" height="315" controls>
-                <source src="videos/achat-paiement.mp4" type="video/mp4">
-                <source src="videos/achat-paiement.ogg" type="video/ogg">
-                Votre navigateur ne supporte pas la balise vidéo.
-            </video>
+                </a>
+            <?php endforeach; ?>
         </div>
     </div>
 </section>
 
-<!--BEGIN Top Ventes-->
-<section class="container">
-    <h1 class="text-left h3">Top des ventes</h1>
-    <div class="row text-center d-flex flex-row justify-content-around border-top border-dark pt-3">
-        <div class="card border border-success" style="width: 15rem;">
-            <img src="https://store.storeimages.cdn-apple.com/4668/as-images.apple.com/is/iphone-11-pro-select-2019-family_GEO_EMEA?wid=882&hei=1058&fmt=jpeg&qlt=80&op_usm=0.5,0.5&.v=1567812929188" 
-                class="card-img-top h-75 w-75 d-block mx-auto" alt="...">
-            <div class="card-body border border-danger" style="padding:0px;">
-                <h5 class="card-title">Iphone 11 Pro - 1559,00 €</h5>
-                <a href="#" class="btn btn-sm btn-primary">Acheter</a>
+<?php if($bestSellers): ?>
+<section class="section section-muted">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow"><i class="bi bi-fire"></i> Tendances</span>
+                <h2>Les meilleures ventes</h2>
+                <p>Les produits préférés de nos clients.</p>
             </div>
+            <a href="<?= url('catalogue', ['sort' => 'ventes']) ?>" class="link-arrow">Voir tout <i class="bi bi-arrow-right"></i></a>
         </div>
-        <div class="card border border-success" style="width: 15rem;">
-            <img src="https://boulanger.scene7.com/is/image/Boulanger/bfr_overlay?$product_id=8801643695101_h_f_l_0&bfr_overlay?layer=comp&$t1=&$product_id=Boulanger/8801643695101_h_f_l_0&qlt=85,0&resMode=sharp2&op_usm=1.75,0.3,2,0&id=XF4Lp2&fmt=jpg&fit=constrain,1&wid=350&hei=350&qlt=85,0&resMode=sharp2&op_usm=1.75,0.3,2,0" 
-                class="card-img-top h-75 w-75 d-block mx-auto" alt="...">
-            <div class="card-body border border-danger" style="padding:0px;">
-                <h5 class="card-title">Iphone 11 Pro - 1559,00 €</h5>
-                <a href="#" class="btn btn-sm btn-primary">Acheter</a>
-            </div>
-        </div>
-        <div class="card border border-success" style="width: 15rem;">
-            <img src="https://store.storeimages.cdn-apple.com/4668/as-images.apple.com/is/iphone-11-pro-select-2019-family_GEO_EMEA?wid=882&hei=1058&fmt=jpeg&qlt=80&op_usm=0.5,0.5&.v=1567812929188" 
-                class="card-img-top h-75 w-75 d-block mx-auto" alt="...">
-            <div class="card-body border border-danger" style="padding:0px;">
-                <h5 class="card-title">Iphone 11 Pro - 1559,00 €</h5>
-                <a href="#" class="btn btn-sm btn-primary">Acheter</a>
-            </div>
-        </div>
-        <div class="card border border-success" style="width: 15rem;">
-            <img src="https://store.storeimages.cdn-apple.com/4668/as-images.apple.com/is/iphone-11-pro-select-2019-family_GEO_EMEA?wid=882&hei=1058&fmt=jpeg&qlt=80&op_usm=0.5,0.5&.v=1567812929188" 
-                class="card-img-top h-75 w-75 d-block mx-auto" alt="...">
-            <div class="card-body border border-danger" style="padding:0px;">
-                <h5 class="card-title">Iphone 11 Pro - 1559,00 €</h5>
-                <a href="#" class="btn btn-sm btn-primary">Acheter</a>
-            </div>
+        <div class="product-grid">
+            <?php foreach($bestSellers as $product) partial('product-card', ['product' => $product]); ?>
         </div>
     </div>
 </section>
-<!--END Top Ventes-->
+<?php endif; ?>
 
-<!--BEGIN Top Recherchés-->
-<section class="container my-5">
-    <h1 class="text-left h3">Les produits les plus recherchés</h1>
-    <div class="row text-center d-flex flex-row justify-content-around border-top border-dark pt-3">
-        <div class="card border border-success" style="width: 15rem;">
-            <img src="https://store.storeimages.cdn-apple.com/4668/as-images.apple.com/is/iphone-11-pro-select-2019-family_GEO_EMEA?wid=882&hei=1058&fmt=jpeg&qlt=80&op_usm=0.5,0.5&.v=1567812929188" 
-                class="card-img-top h-75 w-75 d-block mx-auto" alt="...">
-            <div class="card-body border border-danger" style="padding:0px;">
-                <h5 class="card-title">Iphone 11 Pro - 1559,00 €</h5>
-                <a href="#" class="btn btn-sm btn-primary">Acheter</a>
-            </div>
-        </div>
-        <div class="card border border-success" style="width: 15rem;">
-            <img src="https://boulanger.scene7.com/is/image/Boulanger/bfr_overlay?$product_id=8801643695101_h_f_l_0&bfr_overlay?layer=comp&$t1=&$product_id=Boulanger/8801643695101_h_f_l_0&qlt=85,0&resMode=sharp2&op_usm=1.75,0.3,2,0&id=XF4Lp2&fmt=jpg&fit=constrain,1&wid=350&hei=350&qlt=85,0&resMode=sharp2&op_usm=1.75,0.3,2,0" 
-                class="card-img-top h-75 w-75 d-block mx-auto" alt="...">
-            <div class="card-body border border-danger" style="padding:0px;">
-                <h5 class="card-title">Iphone 11 Pro - 1559,00 €</h5>
-                <a href="#" class="btn btn-sm btn-primary">Acheter</a>
-            </div>
-        </div>
-        <div class="card border border-success" style="width: 15rem;">
-            <img src="https://store.storeimages.cdn-apple.com/4668/as-images.apple.com/is/iphone-11-pro-select-2019-family_GEO_EMEA?wid=882&hei=1058&fmt=jpeg&qlt=80&op_usm=0.5,0.5&.v=1567812929188" 
-                class="card-img-top h-75 w-75 d-block mx-auto" alt="...">
-            <div class="card-body border border-danger" style="padding:0px;">
-                <h5 class="card-title">Iphone 11 Pro - 1559,00 €</h5>
-                <a href="#" class="btn btn-sm btn-primary">Acheter</a>
-            </div>
-        </div>
-        <div class="card border border-success" style="width: 15rem;">
-            <img src="https://store.storeimages.cdn-apple.com/4668/as-images.apple.com/is/iphone-11-pro-select-2019-family_GEO_EMEA?wid=882&hei=1058&fmt=jpeg&qlt=80&op_usm=0.5,0.5&.v=1567812929188" 
-                class="card-img-top h-75 w-75 d-block mx-auto" alt="...">
-            <div class="card-body border border-danger" style="padding:0px;">
-                <h5 class="card-title">Iphone 11 Pro - 1559,00 €</h5>
-                <a href="#" class="btn btn-sm btn-primary">Acheter</a>
-            </div>
+<?php if($topPromo): ?>
+<section class="section-sm">
+    <div class="container">
+        <div class="promo-banner">
+            <span class="eyebrow text-white-50">Offre du moment</span>
+            <h2 class="mt-2"><?= e($topPromo->designation) ?></h2>
+            <p class="lead mb-4">
+                <?= money($topPromo->price) ?> au lieu de <del><?= money($topPromo->prix) ?></del>,
+                soit <?= $topPromo->discount ?> % de réduction.
+            </p>
+            <a href="<?= e($topPromo->url) ?>" class="btn btn-light btn-lg">J'en profite <i class="bi bi-arrow-right ms-1"></i></a>
+            <img src="<?= e($topPromo->image) ?>" alt="">
         </div>
     </div>
 </section>
-<!--END Top Ventes-->
+<?php endif; ?>
 
-<!--BEGIN Produits en Promo-->
-<section class="container">
-    <h1 class="text-left h3">Nos produits en promo</h1>
-    <div class="row text-center d-flex flex-row justify-content-around border-top border-dark pt-3">
-        <div class="card border border-success" style="width: 15rem;">
-            <img src="https://store.storeimages.cdn-apple.com/4668/as-images.apple.com/is/iphone-11-pro-select-2019-family_GEO_EMEA?wid=882&hei=1058&fmt=jpeg&qlt=80&op_usm=0.5,0.5&.v=1567812929188" 
-                class="card-img-top h-75 w-75 d-block mx-auto" alt="...">
-            <div class="card-body border border-danger" style="padding:0px;">
-                <h5 class="card-title">Iphone 11 Pro - 1559,00 €</h5>
-                <a href="#" class="btn btn-sm btn-primary">Acheter</a>
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow"><i class="bi bi-lightning-charge-fill"></i> Promotions</span>
+                <h2>Les bons plans</h2>
+                <p>Les meilleures réductions du moment.</p>
             </div>
+            <a href="<?= url('catalogue', ['promo' => 1]) ?>" class="link-arrow">Toutes les promotions <i class="bi bi-arrow-right"></i></a>
         </div>
-        <div class="card border border-success" style="width: 15rem;">
-            <img src="https://boulanger.scene7.com/is/image/Boulanger/bfr_overlay?$product_id=8801643695101_h_f_l_0&bfr_overlay?layer=comp&$t1=&$product_id=Boulanger/8801643695101_h_f_l_0&qlt=85,0&resMode=sharp2&op_usm=1.75,0.3,2,0&id=XF4Lp2&fmt=jpg&fit=constrain,1&wid=350&hei=350&qlt=85,0&resMode=sharp2&op_usm=1.75,0.3,2,0" 
-                class="card-img-top h-75 w-75 d-block mx-auto" alt="...">
-            <div class="card-body border border-danger" style="padding:0px;">
-                <h5 class="card-title">Iphone 11 Pro - 1559,00 €</h5>
-                <a href="#" class="btn btn-sm btn-primary">Acheter</a>
-            </div>
-        </div>
-        <div class="card border border-success" style="width: 15rem;">
-            <img src="https://store.storeimages.cdn-apple.com/4668/as-images.apple.com/is/iphone-11-pro-select-2019-family_GEO_EMEA?wid=882&hei=1058&fmt=jpeg&qlt=80&op_usm=0.5,0.5&.v=1567812929188" 
-                class="card-img-top h-75 w-75 d-block mx-auto" alt="...">
-            <div class="card-body border border-danger" style="padding:0px;">
-                <h5 class="card-title">Iphone 11 Pro - 1559,00 €</h5>
-                <a href="#" class="btn btn-sm btn-primary">Acheter</a>
-            </div>
-        </div>
-        <div class="card border border-success" style="width: 15rem;">
-            <img src="https://store.storeimages.cdn-apple.com/4668/as-images.apple.com/is/iphone-11-pro-select-2019-family_GEO_EMEA?wid=882&hei=1058&fmt=jpeg&qlt=80&op_usm=0.5,0.5&.v=1567812929188" 
-                class="card-img-top h-75 w-75 d-block mx-auto" alt="...">
-            <div class="card-body border border-danger" style="padding:0px;">
-                <h5 class="card-title">Iphone 11 Pro - 1559,00 €</h5>
-                <a href="#" class="btn btn-sm btn-primary">Acheter</a>
-            </div>
+        <div class="product-grid">
+            <?php foreach($promos as $product) partial('product-card', ['product' => $product]); ?>
         </div>
     </div>
 </section>
-<!--END Produits en promo-->
+
+<section class="section section-muted">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Nouveautés</span>
+                <h2>Derniers arrivages</h2>
+            </div>
+            <a href="<?= url('catalogue', ['sort' => 'nouveautes']) ?>" class="link-arrow">Voir les nouveautés <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="product-grid">
+            <?php foreach($latest as $product) partial('product-card', ['product' => $product]); ?>
+        </div>
+    </div>
+</section>
+
+<section class="section-sm">
+    <div class="container text-center">
+        <h2 class="h4 mb-4">Nos marques</h2>
+        <div class="brand-strip">
+            <?php foreach($brands as $brand): ?>
+                <a href="<?= e($brand->url) ?>"><?= e($brand->nom) ?></a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>

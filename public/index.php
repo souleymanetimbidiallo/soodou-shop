@@ -1,33 +1,55 @@
 <?php
+/**
+ * Point d'entrée de la boutique : index.php?p=<page>
+ */
 require '../app/Autoloader.php';
 App\Autoloader::register();
+App\App::boot();
 
+$routes = [
+    'home'            => 'home.php',
+    'catalogue'       => 'catalogue.php',
+    'product'         => 'products/show.php',
+    'cart'            => 'cart.php',
+    'checkout'        => 'checkout.php',
+    'pay'             => 'payment/pay.php',
+    'payment.success' => 'payment/success.php',
+    'account'         => 'account/index.php',
+    'order'           => 'account/order.php',
+    'login'           => 'account/login.php',
+    'register'        => 'account/register.php',
+    '404'             => '404.php',
+];
 
-if(isset($_GET['p'])){
-    $p = $_GET['p'];
-}else{
-    $p = 'home';
+$route = $_GET['p'] ?? 'home';
+
+// Anciennes URL et actions sans page
+if($route === 'categorie'){
+    redirect(url('catalogue', ['cat' => (int) ($_GET['id'] ?? 0)]));
+}
+if($route === 'admin'){
+    redirect('admin.php');
+}
+if($route === 'payment.cancel'){
+    flash('info', "Paiement annulé : votre commande reste en attente, vous pouvez la régler plus tard.");
+    redirect(url('order', ['id' => (int) ($_GET['order'] ?? 0)]));
+}
+if($route === 'logout'){
+    if(is_post()){
+        csrf_verify();
+        unset($_SESSION['client_id']);
+        session_regenerate_id(true);
+        flash('info', 'Vous êtes déconnecté. À bientôt !');
+    }
+    redirect('index.php');
 }
 
-if($p === 'admin'){
-    header("Location: admin.php"); exit;
+if(!isset($routes[$route])){
+    $route = '404';
 }
-
 
 ob_start();
-
-if($p === 'home'){
-    require "../pages/home.php";
-}elseif ($p === 'product'){
-    require "../pages/products/show.php";
-}elseif ($p === 'categorie'){
-    require "../pages/categories/show.php";
-}elseif ($p === 'login'){
-    header("Location: ../pages/users/login.php"); exit;
-}elseif ($p === 'logout'){
-    header("Location: ../pages/users/logout.php"); exit;
-}
-
+require '../pages/'.$routes[$route];
 $content = ob_get_clean();
 
-require "../pages/templates/main.php";
+require '../pages/templates/main.php';

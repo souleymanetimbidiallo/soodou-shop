@@ -1,38 +1,32 @@
 <?php
-
+use App\App;
 use App\Table\Fournisseur;
+
+App::setTitle('Fournisseurs');
 $providers = Fournisseur::getAll();
 ?>
-
-<h1>Administrer les fournisseurs</h1>
-
-<p>
-    <a href="?p=providers.add" class="btn btn-success">Ajouter</a>
-</p>
-
-<table class="table table-bordered table-hover table-striped w-75">
-    <thead class="thead-dark">
-        <th>ID</th>
-        <th>Prénom et nom</th>
-        <th>Email</th>
-        <th>Téléphone</th>
-        <th>Actions</th>
-    </thead>
-    <tbody>
-        <?php foreach($providers as $provider): ?>
-        <tr>
-            <td><?= $provider->id ?></td>
-            <td><?= $provider->nom ?></td>
-            <td><?= $provider->email ?></td>
-            <td><?= $provider->telfixe ?></td>
-            <td >
-                <a href="?p=providers.edit&id=<?= $provider->id ?>" class="btn btn-primary">Editer</a>
-                <form action="?p=providers.delete" method="POST" class="d-inline">
-                    <input type="hidden" name="id" value="<?= $provider->id ?>">
-                    <button type="submit" class="btn btn-danger">Supprimer</button>
-                </form>
-            </td>
-        </tr>
-        <?php endforeach; ?>
-    </tbody>
-</table>
+<div class="page-header">
+    <div><h1>Fournisseurs</h1><p><?= count($providers) ?> fournisseurs.</p></div>
+    <a href="<?= admin_url('providers.add') ?>" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Nouveau fournisseur</a>
+</div>
+<div class="panel">
+    <div class="table-responsive">
+        <table class="table table-admin table-hover">
+            <thead><tr><th>Fournisseur</th><th>Contact</th><th>Ville</th><th class="text-center">Produits</th><th></th></tr></thead>
+            <tbody>
+                <?php foreach($providers as $f): ?>
+                    <tr>
+                        <td><a href="<?= admin_url('providers.edit', ['id' => $f->id]) ?>" class="cell-title"><?= e($f->nom) ?></a></td>
+                        <td><div><?= e($f->email) ?></div><div class="cell-sub"><?= e($f->telfixe) ?></div></td>
+                        <td><?= e(trim($f->cp.' '.$f->ville)) ?><div class="cell-sub"><?= e($f->pays) ?></div></td>
+                        <td class="text-center"><?= (int) $f->nb_produits ?></td>
+                        <td><div class="actions">
+                            <a href="<?= admin_url('providers.edit', ['id' => $f->id]) ?>" class="btn btn-sm btn-light" title="Modifier"><i class="bi bi-pencil"></i></a>
+                            <?= delete_button('providers.delete', $f->id, 'Supprimer le fournisseur « '.$f->nom.' » ?') ?>
+                        </div></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>

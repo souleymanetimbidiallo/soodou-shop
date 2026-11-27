@@ -1,10 +1,3 @@
 <?php
-
-use App\Table\Categorie;
-
-require '../core/HTML/BootstrapForm.php';
-
-if(!empty($_POST)){
-    $result = Categorie::delete($_POST['id']);
-    header('Location: admin.php?p=categories.index'); exit;
-}
+admin_delete(fn($id) => App\Table\Categorie::delete($id), 'categories.index',
+    'La catégorie a été supprimée.', 'Cette catégorie contient des produits : déplacez-les avant de la supprimer.');

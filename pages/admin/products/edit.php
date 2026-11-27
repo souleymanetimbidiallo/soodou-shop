@@ -1,53 +1,24 @@
 <?php
-
+use App\App;
 use App\Table\Produit;
-use App\Table\Categorie;
-use App\Table\Fournisseur;
-use App\Table\Marque;
 
-require '../core/HTML/BootstrapForm.php';
-
-if(isset($_FILES['photo'])){
-
-    $photo = Produit::getPicture($_GET['id'], $_FILES['photo']);
+$product = Produit::find((int) ($_GET['id'] ?? 0));
+if(!$product){
+    flash('danger', 'Produit introuvable.');
+    redirect(admin_url('products.index'));
 }
-
-if(!empty($_POST)){
-    $result = Produit::update($_GET['id'], [
-        'designation' => $_POST['designation'],
-        'description' => $_POST['description'],
-        'prix' => $_POST['prix'],
-        'prix_promo' => $_POST['prix_promo'],
-        'photo' => $photo,
-        'id_categorie' => $_POST['categorie'],
-        'id_marque' => $_POST['marque'],
-        'id_fournisseur' => $_POST['fournisseur']
-    ]);
-    if($result){
-        ?>
-        
-        <div class="alert alert-success">
-            <p>Le produit a bien été modifié</p>
-        </div>
-        <?php
-    }
-}
-$product = Produit::find($_GET['id']);
-$categories = Categorie::list('id', 'titre');
-$brands = Marque::list('id', 'nom');
-$providers = Fournisseur::list('id', 'nom');
-
-$form = new BootstrapForm($product);
+App::setTitle($product->designation);
+require __DIR__.'/_save.php';
+$form = new BootstrapForm($_POST ?: $product, $errors);
 ?>
-
-<form method="POST" enctype="multipart/form-data">
-    <?= $form->input('designation', 'Désignation du produit'); ?>
-    <?= $form->input('description', 'Description', ['type'=>'textarea']); ?>
-    <?= $form->input('prix', 'Prix Unitaire', ['type'=>'number']); ?>
-    <?= $form->input('prix_promo', 'Prix en promotion', ['type'=>'number']); ?>
-    <?= $form->input('photo', 'Image', ['type'=>'file']); ?>
-    <?= $form->select('categorie', 'Catégorie', $categories); ?>
-    <?= $form->select('marque', 'Marque', $brands); ?>
-    <?= $form->select('fournisseur', 'Fournisseur', $providers); ?>
-    <button type="submit" class="btn btn-primary">Sauvegarder</button>
-</form>
+<div class="page-header">
+    <div>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= admin_url('products.index') ?>">Produits</a></li><li class="breadcrumb-item active">Réf. <?= (int) $product->id ?></li></ol></nav>
+        <h1><?= e($product->designation) ?></h1>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="<?= e($product->url) ?>" target="_blank" class="btn btn-light"><i class="bi bi-eye me-1"></i> Voir sur la boutique</a>
+        <?= delete_button('products.delete', $product->id, 'Supprimer « '.$product->designation.' » ?', 'Supprimer') ?>
+    </div>
+</div>
+<?php require __DIR__.'/_form.php'; ?>

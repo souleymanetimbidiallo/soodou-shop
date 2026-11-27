@@ -9,6 +9,8 @@ services:
       DB_NAME: soodou_shop
       DB_USER: soodou
       DB_PASSWORD: soodou
+      # Clé secrète Stripe de TEST (sk_test_...). Vide : paiement simulé.
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
     depends_on:
       db:
         condition: service_healthy
@@ -22,7 +24,7 @@ services:
       MARIADB_USER: soodou
       MARIADB_PASSWORD: soodou
     volumes:
-      - ./soodafwe-ventes.sql:/docker-entrypoint-initdb.d/soodou-shop.sql:ro,z
+      - ./database/soodou-shop.sql:/docker-entrypoint-initdb.d/soodou-shop.sql:ro,z
       - db_data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]

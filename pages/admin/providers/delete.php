@@ -1,10 +1,3 @@
 <?php
-
-use App\Table\Fournisseur;
-
-require '../core/HTML/BootstrapForm.php';
-
-if(!empty($_POST)){
-    $result = Fournisseur::delete($_POST['id']);
-    header('Location: admin.php?p=providers.index'); exit;
-}
+admin_delete(fn($id) => App\Table\Fournisseur::delete($id), 'providers.index',
+    'Le fournisseur a été supprimé.', 'Des produits proviennent de ce fournisseur : il ne peut pas être supprimé.');

@@ -1,36 +1,31 @@
 <?php
-
+use App\App;
 use App\Table\Categorie;
 
-$categories = Categorie::getAll();
+App::setTitle('Catégories');
+$categories = Categorie::withCounts();
 ?>
-
-<h1>Administrer les catégories</h1>
-
-<p>
-    <a href="?p=categories.add" class="btn btn-success">Ajouter</a>
-</p>
-
-<table class="table table-bordered table-hover table-striped w-75">
-    <thead class="thead-dark">
-        <th>ID</th>
-        <th>Titre</th>
-        <th>Actions</th>
-    </thead>
-    <tbody>
-        
-        <?php foreach($categories as $categorie): ?>
-        <tr>
-            <td><?= $categorie->id ?></td>
-            <td><?= $categorie->titre ?></td>
-            <td >
-                <a href="?p=categories.edit&id=<?= $categorie->id ?>" class="btn btn-primary">Editer</a>
-                <form action="?p=categories.delete" method="POST" class="d-inline">
-                    <input type="hidden" name="id" value="<?= $categorie->id ?>">
-                    <button type="submit" class="btn btn-danger">Supprimer</button>
-                </form>
-            </td>
-        </tr>
-        <?php endforeach; ?>
-    </tbody>
-</table>
+<div class="page-header">
+    <div><h1>Catégories</h1><p>Rayons affichés dans la navigation de la boutique.</p></div>
+    <a href="<?= admin_url('categories.add') ?>" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Nouvelle catégorie</a>
+</div>
+<div class="panel">
+    <div class="table-responsive">
+        <table class="table table-admin table-hover">
+            <thead><tr><th>Catégorie</th><th>Description</th><th class="text-center">Produits</th><th></th></tr></thead>
+            <tbody>
+                <?php foreach($categories as $c): ?>
+                    <tr>
+                        <td><div class="d-flex align-items-center gap-2"><i class="bi <?= e($c->icon) ?> fs-5 text-muted"></i><a href="<?= admin_url('categories.edit', ['id' => $c->id]) ?>" class="cell-title"><?= e($c->titre) ?></a></div></td>
+                        <td class="text-muted"><?= e($c->description) ?></td>
+                        <td class="text-center"><a href="<?= admin_url('products.index', ['cat' => $c->id]) ?>"><?= (int) $c->nb_produits ?></a></td>
+                        <td><div class="actions">
+                            <a href="<?= admin_url('categories.edit', ['id' => $c->id]) ?>" class="btn btn-sm btn-light" title="Modifier"><i class="bi bi-pencil"></i></a>
+                            <?= delete_button('categories.delete', $c->id, 'Supprimer la catégorie « '.$c->titre.' » ?') ?>
+                        </div></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>

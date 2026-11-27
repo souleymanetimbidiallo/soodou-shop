@@ -3,6 +3,9 @@ namespace App;
 
 use \PDO;
 
+/**
+ * Couche d'accès aux données (PDO).
+ */
 class Database{
 
     private $db_host;
@@ -20,57 +23,64 @@ class Database{
         $this->db_password = $db_password;
     }
 
-    private function getPDO(){
+    public function getPDO(){
         if($this->pdo === null){
-            $pdo = new PDO("mysql:host={$this->db_host};port={$this->db_port};dbname={$this->db_name};charset=utf8mb4", $this->db_user, $this->db_password);
-            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-            $this->pdo = $pdo;    
+            $this->pdo = new PDO(
+                "mysql:host={$this->db_host};port={$this->db_port};dbname={$this->db_name};charset=utf8mb4",
+                $this->db_user,
+                $this->db_password,
+                [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+            );
         }
         return $this->pdo;
     }
 
-    public function query($statement, $class_name=null, $one='false'){
+    /**
+     * Requête sans paramètre.
+     */
+    public function query($statement, $class_name=null, $one=false){
         $requete = $this->getPDO()->query($statement);
-
-        if(strpos($statement, 'UPDATE') === 0 || strpos($statement, 'INSERT') === 0 || strpos($statement, 'DELETE') === 0){
-            return $requete;
-        }
-
-        if($class_name === null){
-            $requete->setFetchMode(PDO::FETCH_OBJ);
-        }else {
-            $requete->setFetchMode(PDO::FETCH_CLASS, $class_name);
-        }
-        if($one){
-            $data = $requete->fetch();
-        }else{
-            $data = $requete->fetchAll();
-        }
-        return $data;
+        return $this->fetch($statement, $requete, $requete !== false, $class_name, $one);
     }
 
-    public function prepare($statement, $attributes, $class_name=null, $one='false'){
+    /**
+     * Requête préparée.
+     */
+    public function prepare($statement, $attributes, $class_name=null, $one=false){
         $requete = $this->getPDO()->prepare($statement);
-        $res = $requete->execute( $attributes);
-
-        if(strpos($statement, 'UPDATE') === 0 || strpos($statement, 'INSERT') === 0 || strpos($statement, 'DELETE') === 0){
-            return $res;
-        }
-
-        if($class_name === null){
-            $requete->setFetchMode(PDO::FETCH_OBJ);
-        }else {
-            $requete->setFetchMode(PDO::FETCH_CLASS, $class_name);
-        }
-        if($one){
-            $data = $requete->fetch();
-        }else{
-            $data = $requete->fetchAll();
-        }
-        return $data;
+        $res = $requete->execute($attributes);
+        return $this->fetch($statement, $requete, $res, $class_name, $one);
     }
 
     public function lastInsertId(){
         return $this->getPDO()->lastInsertId();
+    }
+
+    /**
+     * Exécute $callback dans une transaction, annulée en cas d'exception.
+     */
+    public function transaction(callable $callback){
+        $pdo = $this->getPDO();
+        $pdo->beginTransaction();
+        try{
+            $result = $callback($this);
+            $pdo->commit();
+            return $result;
+        }catch(\Throwable $e){
+            $pdo->rollBack();
+            throw $e;
+        }
+    }
+
+    private function fetch($statement, $requete, $res, $class_name, $one){
+        if(preg_match('/^\s*(UPDATE|INSERT|DELETE)\b/i', $statement)){
+            return $res;
+        }
+        if($class_name === null){
+            $requete->setFetchMode(PDO::FETCH_OBJ);
+        }else{
+            $requete->setFetchMode(PDO::FETCH_CLASS, $class_name);
+        }
+        return $one ? $requete->fetch() : $requete->fetchAll();
     }
 }

@@ -477,3 +477,5 @@ composer.lock
 .idea/
 .env
 soodou-shop.zip
+docker-compose.override.yml
+public/images/products/produit-*

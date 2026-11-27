@@ -1,36 +1,31 @@
 <?php
-
+use App\App;
 use App\Table\Marque;
 
-$brands = Marque::getAll();
+App::setTitle('Marques');
+$brands = Marque::withCounts();
 ?>
-
-<h1>Administrer les marques</h1>
-
-<p>
-    <a href="?p=brands.add" class="btn btn-success">Ajouter</a>
-</p>
-
-<table class="table table-bordered table-hover table-striped w-75">
-    <thead class="thead-dark">
-        <th>ID</th>
-        <th>Nom</th>
-        <th>Actions</th>
-    </thead>
-    <tbody>
-        
-        <?php foreach($brands as $brand): ?>
-        <tr>
-            <td><?= $brand->id ?></td>
-            <td><?= $brand->nom ?></td>
-            <td >
-                <a href="?p=brands.edit&id=<?= $brand->id ?>" class="btn btn-primary">Editer</a>
-                <form action="?p=brands.delete" method="POST" class="d-inline">
-                    <input type="hidden" name="id" value="<?= $brand->id ?>">
-                    <button type="submit" class="btn btn-danger">Supprimer</button>
-                </form>
-            </td>
-        </tr>
-        <?php endforeach; ?>
-    </tbody>
-</table>
+<div class="page-header">
+    <div><h1>Marques</h1><p><?= count($brands) ?> marques référencées.</p></div>
+    <a href="<?= admin_url('brands.add') ?>" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Nouvelle marque</a>
+</div>
+<div class="panel">
+    <div class="table-responsive">
+        <table class="table table-admin table-hover">
+            <thead><tr><th>Marque</th><th>Description</th><th class="text-center">Produits</th><th></th></tr></thead>
+            <tbody>
+                <?php foreach($brands as $b): ?>
+                    <tr>
+                        <td><a href="<?= admin_url('brands.edit', ['id' => $b->id]) ?>" class="cell-title"><?= e($b->nom) ?></a></td>
+                        <td class="text-muted small" style="max-width: 560px"><?= e(mb_strimwidth((string) $b->description, 0, 140, '…')) ?></td>
+                        <td class="text-center"><?= (int) $b->nb_produits ?></td>
+                        <td><div class="actions">
+                            <a href="<?= admin_url('brands.edit', ['id' => $b->id]) ?>" class="btn btn-sm btn-light" title="Modifier"><i class="bi bi-pencil"></i></a>
+                            <?= delete_button('brands.delete', $b->id, 'Supprimer la marque « '.$b->nom.' » ?') ?>
+                        </div></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>

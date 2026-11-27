@@ -1,42 +1,29 @@
 <?php
 namespace Core\Auth;
-session_start();
-use App\Database;
 
+use App\Table\Utilisateur;
+
+/**
+ * Authentification des administrateurs (session).
+ */
 class DatabaseAuth {
 
-    private $db;
-
-    public function __construct(Database $db)
-    {
-        $this->db = $db;
-    }
-
     public function getUserId(){
-        if($this->logged()){
-            return $_SESSION['auth'];
-        }
-        return false;
+        return $this->logged() ? $_SESSION['auth'] : false;
     }
 
     /**
-     * @param username nom d'utilisateur
-     * @param password mot de passe
-     * @return boolean 
+     * @return boolean
      */
     public function login($username, $password){
-        $user = $this->db->prepare('SELECT * FROM users WHERE username = ?', [$username], null, true);
-        //echo '<pre>'; var_dump($user); echo '</pre>';
-        if($user){
-            if($user->password === sha1($password)){
-                $_SESSION['auth'] = $user->id;
-                setcookie('user_id', $user->id);
-                $_SESSION['username'] = $user->username;
-                setcookie('username', $user->username, time()+3600*24, '/', '', true, true);
-                return true;
-            }
+        $user = Utilisateur::authenticate($username, $password);
+        if(!$user){
+            return false;
         }
-        return false;
+        session_regenerate_id(true);
+        $_SESSION['auth'] = (int) $user->id;
+        $_SESSION['username'] = $user->username;
+        return true;
     }
 
     public function logged(){
@@ -44,8 +31,7 @@ class DatabaseAuth {
     }
 
     public function logout(){
-        $_SESSION = array();
-        session_destroy();
-        header('Location: ../../public/index.php?p=login'); exit;
+        unset($_SESSION['auth'], $_SESSION['username']);
+        session_regenerate_id(true);
     }
 }

@@ -2,3 +2,6 @@
 .idea
 .env
 soodou-shop.zip
+docs
+*.md
+docker-compose.override.yml

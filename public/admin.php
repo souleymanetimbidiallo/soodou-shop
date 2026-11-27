@@ -1,116 +1,66 @@
 <?php
-
+/**
+ * Point d'entrée du back-office : admin.php?p=<section>.<action>
+ */
 use App\App;
-use App\Autoloader;
 use Core\Auth\DatabaseAuth;
 
 require '../app/Autoloader.php';
 require '../core/Auth/DatabaseAuth.php';
-Autoloader::register();
+require '../core/HTML/BootstrapForm.php';
+\App\Autoloader::register();
+App::boot();
 
-if(isset($_GET['p'])){
-    $page = $_GET['p'];
-}else{
-    $page = 'home';
+$auth = new DatabaseAuth();
+$route = $_GET['p'] ?? 'home';
+
+// Toute action POST du back-office doit porter un jeton CSRF valide
+if(is_post()){
+    csrf_verify();
 }
 
-//Authentification
-$auth = new DatabaseAuth(App::getDatabase());
+if($route === 'login'){
+    if($auth->logged()){
+        redirect('admin.php');
+    }
+    $error = null;
+    if(is_post()){
+        if($auth->login((string) ($_POST['username'] ?? ''), (string) ($_POST['password'] ?? ''))){
+            redirect('admin.php');
+        }
+        $error = 'Identifiants incorrects.';
+    }
+    require '../pages/templates/admin-login.php';
+    exit;
+}
+
+if($route === 'logout'){
+    if(is_post()){
+        $auth->logout();
+    }
+    redirect('admin.php?p=login');
+}
+
 if(!$auth->logged()){
-    header("Location: ../pages/users/login.php"); exit;
+    redirect('admin.php?p=login');
 }
-//die($auth->getUserId());
 
-//Affichage
+$sections = ['products', 'orders', 'categories', 'brands', 'customers', 'providers', 'users'];
+$actions = ['index', 'add', 'edit', 'delete', 'show'];
+if($route === 'home'){
+    $file = '../pages/admin/index.php';
+    $section = 'home';
+}else{
+    [$section, $action] = array_pad(explode('.', $route, 2), 2, 'index');
+    $file = "../pages/admin/$section/$action.php";
+    if(!in_array($section, $sections, true) || !in_array($action, $actions, true) || !is_file($file)){
+        http_response_code(404);
+        $file = '../pages/admin/404.php';
+    }
+}
+
+App::setTitle('Administration');
 ob_start();
-if($page === 'home'){
-    require "../pages/admin/index.php";
-}
-elseif($page === 'sendmail'){
-    require "../pages/users/sendmail.php";
-}elseif($page === 'products.index'){
-    require "../pages/admin/products/index.php";
-}elseif ($page === 'products.edit'){
-    require "../pages/admin/products/edit.php";
-}elseif ($page === 'products.add'){
-    require "../pages/admin/products/add.php";
-}elseif ($page === 'products.delete'){
-    require "../pages/admin/products/delete.php";
-}elseif ($page === 'products.show'){
-    require "../pages/admin/products/show.php";
-}
-
-elseif($page === 'orders.index'){
-    require "../pages/admin/orders/index.php";
-}elseif ($page === 'orders.edit'){
-    require "../pages/admin/orders/edit.php";
-}elseif ($page === 'orders.add'){
-    require "../pages/admin/orders/add.php";
-}elseif ($page === 'orders.delete'){
-    require "../pages/admin/orders/delete.php";
-}elseif ($page === 'orders.show'){
-    require "../pages/admin/orders/show.php";
-}
-
-elseif($page === 'categories.index'){
-    require "../pages/admin/categories/index.php";
-}elseif ($page === 'categories.edit'){
-    require "../pages/admin/categories/edit.php";
-}elseif ($page === 'categories.add'){
-    require "../pages/admin/categories/add.php";
-}elseif ($page === 'categories.delete'){
-    require "../pages/admin/categories/delete.php";
-}elseif ($page === 'categories.show'){
-    require "../pages/categories/show.php";
-}
-
-elseif($page === 'brands.index'){
-    require "../pages/admin/brands/index.php";
-}elseif ($page === 'brands.edit'){
-    require "../pages/admin/brands/edit.php";
-}elseif ($page === 'brands.add'){
-    require "../pages/admin/brands/add.php";
-}elseif ($page === 'brands.delete'){
-    require "../pages/admin/brands/delete.php";
-}elseif ($page === 'brands.show'){
-    require "../pages/brands/show.php";
-}
-
-elseif($page === 'customers.index'){
-    require "../pages/admin/customers/index.php";
-}elseif ($page === 'customers.edit'){
-    require "../pages/admin/customers/edit.php";
-}elseif ($page === 'customers.add'){
-    require "../pages/admin/customers/add.php";
-}elseif ($page === 'customers.delete'){
-    require "../pages/admin/customers/delete.php";
-}elseif ($page === 'customers.show'){
-    require "../pages/customers/show.php";
-}
-
-elseif($page === 'providers.index'){
-    require "../pages/admin/providers/index.php";
-}elseif ($page === 'providers.edit'){
-    require "../pages/admin/providers/edit.php";
-}elseif ($page === 'providers.add'){
-    require "../pages/admin/providers/add.php";
-}elseif ($page === 'providers.delete'){
-    require "../pages/admin/providers/delete.php";
-}elseif ($page === 'providers.show'){
-    require "../pages/providers/show.php";
-}
-
-elseif($page === 'users.index'){
-    require "../pages/admin/users/index.php";
-}elseif ($page === 'users.edit'){
-    require "../pages/admin/users/edit.php";
-}elseif ($page === 'users.add'){
-    require "../pages/admin/users/add.php";
-}elseif ($page === 'users.delete'){
-    require "../pages/admin/users/delete.php";
-}elseif ($page === 'users.show'){
-    require "../pages/users/show.php";
-}
-
+require $file;
 $content = ob_get_clean();
-require "../pages/templates/admin.php";
+require '../pages/templates/admin.php';

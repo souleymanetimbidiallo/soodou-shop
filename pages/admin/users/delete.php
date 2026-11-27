@@ -1,10 +1,6 @@
 <?php
-
-use App\Table\Utilisateur;
-
-require '../core/HTML/BootstrapForm.php';
-
-if(!empty($_POST)){
-    $result = Utilisateur::delete($_POST['id']);
-    header('Location: admin.php?p=users.index'); exit;
+if((int) ($_POST['id'] ?? 0) === (int) $_SESSION['auth']){
+    flash('danger', 'Vous ne pouvez pas supprimer votre propre compte.');
+    redirect(admin_url('users.index'));
 }
+admin_delete(fn($id) => App\Table\Utilisateur::delete($id), 'users.index', 'Le compte a été supprimé.', 'Ce compte ne peut pas être supprimé.');
