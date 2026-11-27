@@ -3,6 +3,7 @@ namespace App\Table;
 
 use App\App;
 
+#[\AllowDynamicProperties]
 class Table {
 
     protected static $table;

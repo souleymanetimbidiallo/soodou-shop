@@ -10,7 +10,7 @@ if(!empty($_POST)){
         'password' => sha1($_POST['password'])
     ]);
     if($result){
-        header('Location: admin.php?p=users.index');
+        header('Location: admin.php?p=users.index'); exit;
         
     }
 }

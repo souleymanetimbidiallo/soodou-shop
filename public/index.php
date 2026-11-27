@@ -10,7 +10,7 @@ if(isset($_GET['p'])){
 }
 
 if($p === 'admin'){
-    header("Location: admin.php");
+    header("Location: admin.php"); exit;
 }
 
 
@@ -23,9 +23,9 @@ if($p === 'home'){
 }elseif ($p === 'categorie'){
     require "../pages/categories/show.php";
 }elseif ($p === 'login'){
-    header("Location: ../pages/users/login.php");
+    header("Location: ../pages/users/login.php"); exit;
 }elseif ($p === 'logout'){
-    header("Location: ../pages/users/logout.php");
+    header("Location: ../pages/users/logout.php"); exit;
 }
 
 $content = ob_get_clean();

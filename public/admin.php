@@ -17,7 +17,7 @@ if(isset($_GET['p'])){
 //Authentification
 $auth = new DatabaseAuth(App::getDatabase());
 if(!$auth->logged()){
-    header("Location: ../pages/users/login.php");
+    header("Location: ../pages/users/login.php"); exit;
 }
 //die($auth->getUserId());
 

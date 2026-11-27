@@ -18,7 +18,7 @@ if(!empty($_POST)){
         'id_client' => $_POST['client']
     ]);
     if($result){
-        header('Location: admin.php?p=orders.edit&id='.App::getDatabase()->lastInsertId());
+        header('Location: admin.php?p=orders.edit&id='.App::getDatabase()->lastInsertId()); exit;
         
     }
 }

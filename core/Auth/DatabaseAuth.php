@@ -46,6 +46,6 @@ class DatabaseAuth {
     public function logout(){
         $_SESSION = array();
         session_destroy();
-        header('Location: ../../public/index.php?p=login');
+        header('Location: ../../public/index.php?p=login'); exit;
     }
 }

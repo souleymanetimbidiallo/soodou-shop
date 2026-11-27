@@ -10,7 +10,7 @@ if(!empty($_POST)){
         'description' => $_POST['description']
     ]);
     if($result){
-        header('Location: admin.php?p=brands.index');
+        header('Location: admin.php?p=brands.index'); exit;
         
     }
 }

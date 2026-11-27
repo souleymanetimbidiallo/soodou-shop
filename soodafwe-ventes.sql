@@ -1,4 +1,6 @@
 -- Base de données:  soodafwe-ventes
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS=0;
 
 -- CREATION DES TABLES DE DONNEES 
 -- Création de la table: marques
@@ -39,7 +41,7 @@ CREATE TABLE clients (
     email VARCHAR(255) NOT NULL,
     mdp VARCHAR(100) NOT NULL,
     tel VARCHAR(100),
-    cp INT(11),
+    cp VARCHAR(100),
     ville VARCHAR(255),
     adresse TEXT,
     id_pays VARCHAR(255) NOT NULL,
@@ -192,20 +194,20 @@ VALUES ('Froussard', 'Matthieu', 'frispaleman@gmail.com', 'fratthie12', '48 Cit�
 
 
 -- Table: Produits
-INSERT INTO produits (designation, description, prix, id_marque, id_categorie, id_fournisseur)
+INSERT INTO produits (designation, description, prix, photo, id_marque, id_categorie, id_fournisseur)
 VALUES ('Samsung Galaxy S10 128 go Noir - Double sim', 
         'Taille de la diagonale : 6.1"; Résolution du capteur : 12 mégapixels; Capacité : 3400 mAh; Capacité de la mémoire interne : 128 Go; 8 coeurs; RAM : 8 Go - LPDDR4X SDRAM; Génération à haut débit mobile : 4G; Protection : Verre Corning Gorilla 6 (verre résistant aux rayures)', 
-        649.00, 2, 2, 4);
+        649.00, '1.jpg', 2, 2, 4);
 
-INSERT INTO produits (designation, description, prix, id_marque, id_categorie, id_fournisseur)
+INSERT INTO produits (designation, description, prix, photo, id_marque, id_categorie, id_fournisseur)
 VALUES ('APPLE iPhone 11 Blanc 128 Go', 
         'Taille de la diagonale : 6.1";Résolution du capteur : 12 mégapixels;Capacité de la mémoire interne : 128 Go;6 coeurs;Génération à haut débit mobile : 4G;Protection : Revêtement oléophobe antitrace ;Système d''exploitation : iOS 13;Fonctions : Téléphone à haut parleur, commande vocale, communication...', 
-        839.99, 1, 2, 1);
+        839.99, '2.jpg', 1, 2, 1);
 
-INSERT INTO produits (designation, description, prix,prix_promo, id_marque, id_categorie, id_fournisseur)
+INSERT INTO produits (designation, description, prix, prix_promo, photo, id_marque, id_categorie, id_fournisseur)
 VALUES ('LENOVO Ideapad 330', 
         'Usage : Basique & Bureautique;Processeur : AMD A4 9125 / 2.3 GHz;RAM : 4 Go (1 x 4 Go);Résolution : 1600 x 900 (HD+);Fonctions : Anti-éblouissement;Stockage principal : 1 To HDD SATA 6Gb/s / 5400 tours/min;Processeur graphique : AMD Radeon R3;Durée de fonctionnement : Jusqu''à 6 heures ;Garantie : 2 ans - pièces, main d''œuvre et déplacement;Système d''exploitation : Windows 10 Edition Familiale 64 bits - FR', 
-        370.00, 299.99, 4, 1, 2);
+        370.00, 299.99, '3.jpg', 4, 1, 2);
 
 
 -- Table: Commandes
@@ -225,3 +227,5 @@ INSERT INTO contenir (id_commande, id_produit, quantite) VALUES (4, 1, 1);
 -- Table: Users
 INSERT INTO users (username, password) 
 VALUES('demo', '89e495e7941cf9e40e6980d14a16bf023ccd4c91');
+
+SET FOREIGN_KEY_CHECKS=1;

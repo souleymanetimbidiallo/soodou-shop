@@ -9,10 +9,12 @@ class Database{
     private $db_name;
     private $db_user;
     private $db_password;
+    private $db_port;
     private $pdo;
 
-    public function __construct($db_name, $db_user='soodafwe_soul', $db_password='soodafwe_diallo',  $db_host='localhost'){
+    public function __construct($db_name, $db_user, $db_password, $db_host='127.0.0.1', $db_port='3306'){
         $this->db_host = $db_host;
+        $this->db_port = $db_port;
         $this->db_name = $db_name;
         $this->db_user = $db_user;
         $this->db_password = $db_password;
@@ -20,7 +22,7 @@ class Database{
 
     private function getPDO(){
         if($this->pdo === null){
-            $pdo = new PDO("mysql:hostname={$this->db_host};dbname={$this->db_name}", $this->db_user, $this->db_password);
+            $pdo = new PDO("mysql:host={$this->db_host};port={$this->db_port};dbname={$this->db_name};charset=utf8mb4", $this->db_user, $this->db_password);
             $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             $this->pdo = $pdo;    
         }

@@ -38,7 +38,7 @@ function openPopup(){
         var left = (document.body.clientWidth-width)/2;
         var top = (document.body.clientHeight-height)/2;
     }
-    window.open('http://soodou-shop.zd.fr/soodafwe-ventes.sql',
+    window.open('../soodafwe-ventes.sql',
         'Ma popup',
         'menubar=no, scrollbars=no,'+ 
         'top='+top+', left='+left+', width='+width+', height='+height+'');

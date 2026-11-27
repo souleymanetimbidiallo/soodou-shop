@@ -26,7 +26,7 @@ if(!empty($_POST)){
         'id_fournisseur' => $_POST['fournisseur']
     ]);
     if($result){
-        header('Location: admin.php?p=products.edit&id='.App::getDatabase()->lastInsertId());
+        header('Location: admin.php?p=products.edit&id='.App::getDatabase()->lastInsertId()); exit;
         
     }
 }

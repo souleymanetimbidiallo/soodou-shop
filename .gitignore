@@ -474,5 +474,6 @@ composer.lock
 *.scss.map
 
 # Personal Code
-soodafwe-ventes.sql
-.idea
+.idea/
+.env
+soodou-shop.zip

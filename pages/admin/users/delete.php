@@ -6,5 +6,5 @@ require '../core/HTML/BootstrapForm.php';
 
 if(!empty($_POST)){
     $result = Utilisateur::delete($_POST['id']);
-    header('Location: admin.php?p=users.index');
+    header('Location: admin.php?p=users.index'); exit;
 }
