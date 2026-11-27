@@ -98,3 +98,10 @@ Le back-office est accessible via **Authentification → Connexion**, ou directe
 ## Contexte
 
 Projet réalisé en 2020 dans le but d'étudier, concevoir et réaliser un site de commerce électronique de bout en bout : modélisation de la base de données, architecture MVC simplifiée, authentification et interface d'administration.
+
+## Crédits
+
+Photos du slider : images Unsplash sous licence CC0, via Wikimedia Commons.
+- [Man with smartphone and laptop](https://commons.wikimedia.org/wiki/File:Man_with_smartphone_and_laptop_(Unsplash).jpg) — Alejandro Escamilla
+- [Smartphone photographer](https://commons.wikimedia.org/wiki/File:Smartphone_photographer_(Unsplash).jpg) — James Sutton
+- [Shopping for gifts](https://commons.wikimedia.org/wiki/File:Shopping_for_gifts_(Unsplash).jpg) — rawpixel.com

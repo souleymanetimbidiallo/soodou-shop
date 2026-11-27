@@ -23,7 +23,7 @@
         </ol>
         <div class="carousel-inner text-center">
             <div class="carousel-item active">
-                <img class="first-slide w-75" src="images/slider-1.png" alt="Arsenal">
+                <img class="first-slide w-75" src="images/slider-1.jpg" alt="Homme utilisant un smartphone devant un ordinateur portable">
                 <div class="container">
                     <div class="carousel-caption text-right text-white">
                         <h4>Achetez vos produits high-tech avec facilité</h4>
@@ -31,19 +31,18 @@
                 </div>
             </div>
             <div class="carousel-item">
-                <img class="second-slide w-75" src="images/slider-2.jpeg" alt="Dorsoduro">
+                <img class="second-slide w-75" src="images/slider-2.jpg" alt="Smartphone tenu en main">
                 <div class="container">
                     <div class="carousel-caption text-right text-white">
-                        <h1>Commandez nos produits quelque soit le lieu</h1>
-                        <p>Cras justo odio, dapibus ac facilisis in, egestas eget quam. Donec id elit non mi porta gravida at eget metus. Nullam id dolor id nibh ultricies vehicula ut id elit.</p>
+                        <h1>Commandez nos produits quel que soit le lieu</h1>
                     </div>
                 </div>
             </div>
             <div class="carousel-item">
-                <img class="third-slide w-75" src="images/slider-3.jpg" alt="San Marco">
+                <img class="third-slide w-75" src="images/slider-3.jpg" alt="Achats en ligne et colis cadeaux">
                 <div class="container">
                     <div class="carousel-caption text-center text-white">
-                        <h1>Faites-vous livrer quelque soit le pays</h1>
+                        <h1>Faites-vous livrer quel que soit le pays</h1>
                     </div>
                 </div>
             </div>

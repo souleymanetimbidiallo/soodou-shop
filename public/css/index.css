@@ -68,3 +68,7 @@ Categories
 /**
 CONTENU PRINCIPAL
 */
+/* Lisibilité des légendes du slider */
+.carousel-caption h1, .carousel-caption h4 {
+    text-shadow: 0 2px 8px rgba(0, 0, 0, .8);
+}
